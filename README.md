@@ -1,63 +1,59 @@
 # array-types-counter
 
-Simple helper to obtain the count of different array item's types.
+Counts the item types of an array. Strings that can be parsed as numbers count
+as `number`, and arrays count as `object`.
 
 ## Installation
 
-Using npm, `npm i array-types-counter`.
+```sh
+npm i array-types-counter
+```
 
-Using yarn, `yarn add array-types-counter`.
+```sh
+pnpm add array-types-counter
+```
 
 ## Usage
 
-Using `import`
+### ESM
 
-```javascript
-import { countArrayTypes } from 'array-types-counter';
+```js
+import { countArrayTypes } from "array-types-counter";
 
-const array = [1, 2, 'three', [1, 2, 3]];
-
-const counts = countArrayTypes(array);
-
-// counts is [{type: 'number', count: 2}, {type: 'string', count: 1}, {type: 'object', count: 1}]
+const counts = countArrayTypes([1, 2, "three", [1, 2, 3]]);
+// [{ type: 'number', count: 2 }, { type: 'string', count: 1 }, { type: 'object', count: 1 }]
 ```
 
-In a CommonJS environment
+### CommonJS
 
-```javascript
-const { countArrayTypes } = require('array-types-counter');
+```js
+const { countArrayTypes } = require("array-types-counter");
 
-const array = [1, 2, '3', [1, 2, 3]]; // Strings that can be casted to numbers, count as numbers
-
-const counts = countArrayTypes(array);
-
-// counts is [{type: 'number', count: 3}, {type: 'object', count: 1}]
+const counts = countArrayTypes([1, 2, "3", [1, 2, 3]]);
+// [{ type: 'number', count: 3 }, { type: 'object', count: 1 }]
 ```
 
-## Table of contents
+## API
 
-### Functions
+### `countArrayTypes(array: unknown[], sampleSize?: number): TypeCount[]`
 
-- [countArrayTypes](modules.md#countarraytypes)
+Counts the item types of `array` and returns them ordered by count, descending.
+`sampleSize` limits how many items are inspected from the beginning of the array;
+it defaults to the array's length and must be a non-negative integer.
 
-## Functions
+- Strings that can be parsed as numbers count as `number`.
+- Arrays and objects both count as `object`.
+- `null` counts as `object` (JavaScript `typeof`).
 
-### countArrayTypes
+### `TypeCount`
 
-▸ **countArrayTypes**(`array`: _any_[]): TypeCount[]
+```ts
+{
+  type: string;
+  count: number;
+}
+```
 
-Counts the array's item types
+## License
 
-**`export`**
-
-#### Parameters:
-
-| Name    | Type    |
-| :------ | :------ |
-| `array` | _any_[] |
-
-**Returns:** TypeCount[]
-
-The array item types ordered by count, descending
-
-Defined in: [index.ts:34](https://github.com/alrico88/array-types-counter/blob/b562c59/src/index.ts#L34)
+MIT

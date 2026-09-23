@@ -1,52 +1,49 @@
-import {isNumber} from 'number-helper-functions';
-import {orderBy} from 'lodash';
-
 /**
- * TypeCount class
- *
- * @class TypeCount
+ * A single array item type and how many times it appears.
  */
-class TypeCount {
+export class TypeCount {
   public type: string;
   public count: number;
 
-  /**
-   * Creates an instance of TypeCount.
-   * @param {string} type
-   * @param {number} count
-   * @memberof TypeCount
-   */
   public constructor(type: string, count: number) {
     this.type = type;
     this.count = count;
   }
 }
 
-type CountObj = Record<string, number>;
-
 /**
- * Counts the array's item types
+ * Counts the item types of an array.
  *
- * @export
- * @param {any[]} array
- * @return {TypeCount[]}  The array item types ordered by count, descending
+ * Strings that can be parsed as numbers count as `number`; arrays and objects
+ * both count as `object`. Results are ordered by count, descending.
+ *
+ * @param array - The array to inspect.
+ * @param sampleSize - The maximum number of items to inspect, starting at the beginning of the array.
+ * @returns The item types ordered by count, descending.
  */
-export function countArrayTypes(array: any[]): TypeCount[] {
-  const countObj: CountObj = array.reduce((agg, item) => {
+export function countArrayTypes(
+  array: unknown[],
+  sampleSize = array.length,
+): TypeCount[] {
+  if (!Number.isInteger(sampleSize) || sampleSize < 0) {
+    throw new RangeError('sampleSize must be a non-negative integer');
+  }
+
+  const counts = new Map<string, number>();
+
+  const end = Math.min(sampleSize, array.length);
+  for (let index = 0; index < end; index++) {
+    const item = array[index];
     let type = typeof item;
 
-    if (type === 'string' && isNumber(item)) {
+    if (typeof item === 'string' && !Number.isNaN(Number(item))) {
       type = 'number';
     }
 
-    if (agg[type] == null) {
-      agg[type] = 1;
-    } else {
-      agg[type]++;
-    }
+    counts.set(type, (counts.get(type) ?? 0) + 1);
+  }
 
-    return agg;
-  }, {});
-
-  return orderBy(Object.entries(countObj).map(([type, count]) => new TypeCount(type, count)), 'count', 'desc');
+  return Array.from(counts)
+    .map(([type, count]) => new TypeCount(type, count))
+    .sort((a, b) => b.count - a.count);
 }
