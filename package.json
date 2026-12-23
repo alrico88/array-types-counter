@@ -1,6 +1,6 @@
 {
   "name": "array-types-counter",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Counts the item types of an array",
   "keywords": [
     "array",
