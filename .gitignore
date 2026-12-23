@@ -22,9 +22,6 @@ lib-cov
 coverage
 *.lcov
 
-# nyc test coverage
-.nyc_output
-
 # Grunt intermediate storage (https://gruntjs.com/creating-plugins#storing-task-files)
 .grunt
 
@@ -52,10 +49,6 @@ typings/
 
 # Optional eslint cache
 .eslintcache
-
-# Rslib declaration temp dirs
-.rslib
-.rstack
 
 # Microbundle cache
 .rpt2_cache/
@@ -108,5 +101,4 @@ dist
 .tern-port
 
 .idea
-
-.vscode
+.DS_Store
