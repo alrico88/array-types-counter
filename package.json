@@ -1,50 +1,68 @@
 {
   "name": "array-types-counter",
   "version": "2.0.0",
-  "author": "Alberto Rico",
+  "description": "Counts the item types of an array",
   "keywords": [
     "array",
-    "types",
-    "count"
+    "count",
+    "types"
   ],
-  "repository": {
-    "url": "https://github.com/alrico88/array-types-counter"
-  },
   "license": "MIT",
-  "type": "module",
-  "main": "dist/index.cjs",
-  "module": "dist/index.js",
-  "types": "dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
-    }
+  "author": "Alberto Rico",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alrico88/array-types-counter.git"
   },
   "files": [
     "dist",
-    "src"
+    "README.md",
+    "LICENSE"
   ],
+  "type": "module",
   "sideEffects": false,
-  "engines": {
-    "node": ">=20.19.0"
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
   },
-  "packageManager": "pnpm@11.7.0",
   "scripts": {
-    "build": "rslib",
-    "dev": "rslib --watch",
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit",
-    "lint": "biome check .",
-    "prepare": "husky"
+    "build": "vp pack",
+    "dev": "vp pack --watch",
+    "test": "vp test run",
+    "coverage": "vp test run --coverage",
+    "check": "vp check",
+    "fix": "vp check --fix",
+    "publint": "publint",
+    "attw": "attw --pack .",
+    "check:pkg": "bun run publint && bun run attw",
+    "prepublishOnly": "vp run build"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.5.14",
-    "@microsoft/api-extractor": "^7.59.1",
-    "@rslib/core": "^1.0.1",
-    "husky": "^9.1.7",
-    "typescript": "^7.0.2",
-    "vitest": "^5.0.1"
-  }
+    "@arethetypeswrong/cli": "^0.18.2",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "5.1.2",
+    "publint": "^0.3.18",
+    "typescript": "^7.1.2",
+    "vite-plus": "1.11.1",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "bun@1.5.0"
 }

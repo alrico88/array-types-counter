@@ -1,49 +1,62 @@
+export type ArrayItemType =
+  | 'string'
+  | 'number'
+  | 'bigint'
+  | 'boolean'
+  | 'symbol'
+  | 'undefined'
+  | 'object'
+  | 'function';
+
 /**
  * A single array item type and how many times it appears.
  */
 export class TypeCount {
-  public type: string;
+  public type: ArrayItemType;
   public count: number;
 
-  public constructor(type: string, count: number) {
+  public constructor(type: ArrayItemType, count: number) {
     this.type = type;
     this.count = count;
   }
 }
 
+function isNumericString(value: string): boolean {
+  return value.trim() !== '' && Number.isFinite(Number(value));
+}
+
 /**
  * Counts the item types of an array.
  *
- * Strings that can be parsed as numbers count as `number`; arrays and objects
- * both count as `object`. Results are ordered by count, descending.
+ * Finite numeric strings count as `number`; arrays, objects, and `null` count
+ * as `object`. Results are ordered by count, descending.
  *
  * @param array - The array to inspect.
- * @param sampleSize - The maximum number of items to inspect, starting at the beginning of the array.
+ * @param sampleSize - Maximum number of items to inspect from the start of the array.
  * @returns The item types ordered by count, descending.
  */
-export function countArrayTypes(
-  array: unknown[],
-  sampleSize = array.length,
-): TypeCount[] {
-  if (!Number.isInteger(sampleSize) || sampleSize < 0) {
+export function countArrayTypes(array: readonly unknown[], sampleSize?: number): TypeCount[] {
+  if (!Array.isArray(array)) {
+    throw new TypeError('array must be an array');
+  }
+
+  const limit = sampleSize === undefined ? array.length : sampleSize;
+  if (!Number.isInteger(limit) || limit < 0) {
     throw new RangeError('sampleSize must be a non-negative integer');
   }
 
-  const counts = new Map<string, number>();
+  const counts = new Map<ArrayItemType, number>();
+  const end = Math.min(limit, array.length);
 
-  const end = Math.min(sampleSize, array.length);
   for (let index = 0; index < end; index++) {
     const item = array[index];
-    let type = typeof item;
-
-    if (typeof item === 'string' && !Number.isNaN(Number(item))) {
-      type = 'number';
-    }
+    const type: ArrayItemType =
+      typeof item === 'string' && isNumericString(item) ? 'number' : typeof item;
 
     counts.set(type, (counts.get(type) ?? 0) + 1);
   }
 
-  return Array.from(counts)
-    .map(([type, count]) => new TypeCount(type, count))
-    .sort((a, b) => b.count - a.count);
+  return Array.from(counts, ([type, count]) => new TypeCount(type, count)).sort(
+    (a, b) => b.count - a.count
+  );
 }
